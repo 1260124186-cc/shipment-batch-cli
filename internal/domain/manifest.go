@@ -26,8 +26,18 @@ func NewManifest(shipment Shipment) (Manifest, error) {
 		ShipmentID: shipment.ID,
 		Route:      routeFor(shipment.Destination, shipment.Priority),
 		Contact:    contact,
-		Items:      shipment.Items,
+		Items:      cloneLineItems(shipment.Items),
 	}, nil
+}
+
+func cloneLineItems(items []LineItem) []LineItem {
+	if items == nil {
+		return nil
+	}
+
+	snapshot := make([]LineItem, len(items))
+	copy(snapshot, items)
+	return snapshot
 }
 
 func routeFor(destination, priority string) string {

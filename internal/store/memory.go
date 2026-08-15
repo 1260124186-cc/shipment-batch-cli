@@ -63,5 +63,12 @@ func (s *MemoryManifestStore) Replace(ctx context.Context, manifests []domain.Ma
 }
 
 func cloneManifest(manifest domain.Manifest) domain.Manifest {
-	return manifest
+	snapshot := manifest
+	if manifest.Items == nil {
+		return snapshot
+	}
+
+	snapshot.Items = make([]domain.LineItem, len(manifest.Items))
+	copy(snapshot.Items, manifest.Items)
+	return snapshot
 }
