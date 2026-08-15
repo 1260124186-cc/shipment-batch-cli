@@ -18,11 +18,14 @@ func (p *Planner) ImportBatches(ctx context.Context, source store.BatchDocumentS
 		if err != nil {
 			return 0, fmt.Errorf("open batch document: %w", err)
 		}
-		defer reader.Close()
 
 		batch, err := store.DecodeBatch(reader)
+		closeErr := reader.Close()
 		if err != nil {
 			return 0, fmt.Errorf("decode batch document: %w", err)
+		}
+		if closeErr != nil {
+			return 0, fmt.Errorf("close batch document: %w", closeErr)
 		}
 		if _, err := p.BuildAndStore(ctx, batch); err != nil {
 			return 0, fmt.Errorf("import batch %q: %w", batch.ID, err)
