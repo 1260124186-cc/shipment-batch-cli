@@ -1,0 +1,18 @@
+{
+  "batch_id": "morning-001",
+  "shipments": [
+    {
+      "id": "S-100",
+      "destination": "Tokyo",
+      "priority": "express",
+      "contact": {"name": "Aki", "phone": "03-1000-2000"},
+      "items": [{"sku": "tea", "quantity": 2}]
+    },
+    {
+      "id": "S-101",
+      "destination": "Osaka",
+      "priority": "standard",
+      "items": [{"sku": "cups", "quantity": 4}]
+    }
+  ]
+}
