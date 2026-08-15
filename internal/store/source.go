@@ -64,6 +64,9 @@ type trackedBatchReader struct {
 }
 
 func (r *trackedBatchReader) Close() error {
+	r.once.Do(func() {
+		r.release()
+	})
 	return r.ReadCloser.Close()
 }
 

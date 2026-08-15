@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/1260124186-cc/shipment-batch-cli/internal/domain"
 	"github.com/1260124186-cc/shipment-batch-cli/internal/store"
 )
 
@@ -16,17 +17,28 @@ func (p *Planner) ImportBatches(ctx context.Context, source store.BatchDocumentS
 			return imported, nil
 		}
 		if err != nil {
-			return 0, fmt.Errorf("open batch document: %w", err)
+			return imported, fmt.Errorf("open batch document: %w", err)
 		}
-		defer reader.Close()
 
-		batch, err := store.DecodeBatch(reader)
-		if err != nil {
-			return 0, fmt.Errorf("decode batch document: %w", err)
+		// 处理完当前文档后立即关闭，释放底层文件句柄，确保能继续打开下一份文档
+		batch, decodeErr := store.DecodeBatch(reader)
+		closeErr := reader.Close()
+		if decodeErr != nil {
+			return imported, fmt.Errorf("decode batch document: %w", decodeErr)
 		}
-		if _, err := p.BuildAndStore(ctx, batch); err != nil {
-			return 0, fmt.Errorf("import batch %q: %w", batch.ID, err)
+		if closeErr != nil {
+			return imported, fmt.Errorf("close batch document: %w", closeErr)
+		}
+		if err := p.importBatch(ctx, batch); err != nil {
+			return imported, err
 		}
 		imported++
 	}
+}
+
+func (p *Planner) importBatch(ctx context.Context, batch domain.Batch) error {
+	if _, err := p.BuildAndStore(ctx, batch); err != nil {
+		return fmt.Errorf("import batch %q: %w", batch.ID, err)
+	}
+	return nil
 }
