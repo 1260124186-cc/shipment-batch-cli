@@ -58,3 +58,31 @@ func TestRenderReportKeepsTheStoredContactSnapshot(t *testing.T) {
 		t.Fatalf("report = %q", report)
 	}
 }
+
+func TestRenderReportDoesNotShareContactsWithReturnedManifests(t *testing.T) {
+	planner := service.NewPlanner(store.NewMemoryManifestStore())
+	manifests, err := planner.BuildAndStore(context.Background(), domain.Batch{
+		ID: "late",
+		Shipments: []domain.Shipment{
+			{
+				ID:          "S-211",
+				Destination: "Yokohama",
+				Priority:    "standard",
+				Contact:     &domain.Contact{Name: "Noa", Phone: "03-4444-5555"},
+				Items:       []domain.LineItem{{SKU: "wrap", Quantity: 1}},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatalf("BuildAndStore() error = %v", err)
+	}
+	manifests[0].Contact.Name = "Changed returned manifest"
+
+	report, err := planner.RenderReport(context.Background())
+	if err != nil {
+		t.Fatalf("RenderReport() error = %v", err)
+	}
+	if !strings.Contains(report, "contact=Noa") || strings.Contains(report, "Changed returned manifest") {
+		t.Fatalf("report = %q", report)
+	}
+}
