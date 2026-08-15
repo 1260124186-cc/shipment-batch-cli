@@ -8,7 +8,7 @@ import (
 type Manifest struct {
 	ShipmentID string     `json:"shipment_id"`
 	Route      string     `json:"route"`
-	Contact    Contact    `json:"contact"`
+	Contact    *Contact   `json:"contact"`
 	Items      []LineItem `json:"items"`
 }
 
@@ -17,17 +17,12 @@ func NewManifest(shipment Shipment) (Manifest, error) {
 		return Manifest{}, err
 	}
 
-	contact := Contact{Name: "Receiving desk", Phone: "pending"}
-	if shipment.Contact != nil {
-		contact = *shipment.Contact
-	}
-
 	items := make([]LineItem, len(shipment.Items))
 	copy(items, shipment.Items)
 	return Manifest{
 		ShipmentID: shipment.ID,
 		Route:      routeFor(shipment.Destination, shipment.Priority),
-		Contact:    contact,
+		Contact:    shipment.Contact,
 		Items:      items,
 	}, nil
 }

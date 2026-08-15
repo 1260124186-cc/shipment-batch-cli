@@ -29,3 +29,32 @@ func TestRenderReportIncludesEveryManifest(t *testing.T) {
 		t.Fatalf("report = %q", report)
 	}
 }
+
+func TestRenderReportKeepsTheStoredContactSnapshot(t *testing.T) {
+	contact := &domain.Contact{Name: "Mika", Phone: "03-2222-3333"}
+	planner := service.NewPlanner(store.NewMemoryManifestStore())
+	_, err := planner.BuildAndStore(context.Background(), domain.Batch{
+		ID: "evening",
+		Shipments: []domain.Shipment{
+			{
+				ID:          "S-210",
+				Destination: "Yokohama",
+				Priority:    "standard",
+				Contact:     contact,
+				Items:       []domain.LineItem{{SKU: "wrap", Quantity: 1}},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatalf("BuildAndStore() error = %v", err)
+	}
+	contact.Name = "Changed after planning"
+
+	report, err := planner.RenderReport(context.Background())
+	if err != nil {
+		t.Fatalf("RenderReport() error = %v", err)
+	}
+	if !strings.Contains(report, "contact=Mika") || strings.Contains(report, "Changed after planning") {
+		t.Fatalf("report = %q", report)
+	}
+}
