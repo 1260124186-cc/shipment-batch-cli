@@ -63,5 +63,9 @@ func (s *MemoryManifestStore) Replace(ctx context.Context, manifests []domain.Ma
 }
 
 func cloneManifest(manifest domain.Manifest) domain.Manifest {
+	// 深拷贝货品明细切片，断开与外部清单底层数组的共享，保证已存记录稳定
+	items := make([]domain.LineItem, len(manifest.Items))
+	copy(items, manifest.Items)
+	manifest.Items = items
 	return manifest
 }

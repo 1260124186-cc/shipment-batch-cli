@@ -22,11 +22,15 @@ func NewManifest(shipment Shipment) (Manifest, error) {
 		contact = *shipment.Contact
 	}
 
+	// 深拷贝货品明细，断开与入参切片的共享，保证清单不受调用方后续修改影响
+	items := make([]LineItem, len(shipment.Items))
+	copy(items, shipment.Items)
+
 	return Manifest{
 		ShipmentID: shipment.ID,
 		Route:      routeFor(shipment.Destination, shipment.Priority),
 		Contact:    contact,
-		Items:      shipment.Items,
+		Items:      items,
 	}, nil
 }
 
