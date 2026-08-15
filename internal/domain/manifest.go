@@ -22,9 +22,18 @@ func NewManifest(shipment Shipment) (Manifest, error) {
 	return Manifest{
 		ShipmentID: shipment.ID,
 		Route:      routeFor(shipment.Destination, shipment.Priority),
-		Contact:    shipment.Contact,
+		Contact:    contactForManifest(shipment.Contact),
 		Items:      items,
 	}, nil
+}
+
+func contactForManifest(contact *Contact) *Contact {
+	if contact == nil {
+		return &Contact{Name: "Receiving desk"}
+	}
+
+	clone := *contact
+	return &clone
 }
 
 func routeFor(destination, priority string) string {
