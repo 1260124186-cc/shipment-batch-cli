@@ -22,13 +22,11 @@ func NewManifest(shipment Shipment) (Manifest, error) {
 		contact = *shipment.Contact
 	}
 
-	items := make([]LineItem, len(shipment.Items))
-	copy(items, shipment.Items)
 	return Manifest{
 		ShipmentID: shipment.ID,
 		Route:      routeFor(shipment.Destination, shipment.Priority),
 		Contact:    contact,
-		Items:      items,
+		Items:      shipment.Items,
 	}, nil
 }
 

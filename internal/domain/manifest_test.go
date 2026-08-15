@@ -16,3 +16,20 @@ func TestNewManifestUsesReceivingDeskForMissingContact(t *testing.T) {
 		t.Fatalf("manifest = %#v", manifest)
 	}
 }
+
+func TestNewManifestKeepsItsOwnItemSnapshot(t *testing.T) {
+	items := []LineItem{{SKU: "tea", Quantity: 2}}
+	manifest, err := NewManifest(Shipment{
+		ID:          "S-110",
+		Destination: "Tokyo",
+		Priority:    "standard",
+		Items:       items,
+	})
+	if err != nil {
+		t.Fatalf("NewManifest() error = %v", err)
+	}
+	items[0].Quantity = 9
+	if manifest.Items[0].Quantity != 2 {
+		t.Fatalf("manifest item quantity = %d, want 2", manifest.Items[0].Quantity)
+	}
+}
