@@ -34,7 +34,7 @@ func (p *Planner) BuildAndStore(ctx context.Context, batch domain.Batch) ([]doma
 		}
 		manifests = append(manifests, manifest)
 	}
-	if err := p.store.Replace(context.Background(), manifests); err != nil {
+	if err := p.store.Replace(ctx, manifests); err != nil {
 		return nil, fmt.Errorf("store batch %q: %w", batch.ID, err)
 	}
 	return manifests, nil

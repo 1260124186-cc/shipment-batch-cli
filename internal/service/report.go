@@ -7,7 +7,7 @@ import (
 )
 
 func (p *Planner) RenderReport(ctx context.Context) (string, error) {
-	manifests, err := p.store.List(context.Background())
+	manifests, err := p.store.List(ctx)
 	if err != nil {
 		return "", fmt.Errorf("load manifests: %w", err)
 	}

@@ -38,6 +38,9 @@ func (s *MemoryManifestStore) List(ctx context.Context) ([]domain.Manifest, erro
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	manifests := make([]domain.Manifest, len(s.manifests))
 	for i, manifest := range s.manifests {
 		manifests[i] = cloneManifest(manifest)
@@ -52,6 +55,9 @@ func (s *MemoryManifestStore) Replace(ctx context.Context, manifests []domain.Ma
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	s.manifests = make([]domain.Manifest, len(manifests))
 	for i, manifest := range manifests {
 		if manifest.ShipmentID == "" {
