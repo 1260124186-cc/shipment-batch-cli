@@ -22,10 +22,6 @@ func NewPlanner(store ManifestStore) *Planner {
 }
 
 func (p *Planner) BuildAndStore(ctx context.Context, batch domain.Batch) ([]domain.Manifest, error) {
-	if err := domain.ValidateBatch(batch); err != nil {
-		return nil, err
-	}
-
 	manifests := make([]domain.Manifest, 0, len(batch.Shipments))
 	for _, shipment := range batch.Shipments {
 		manifest, err := domain.NewManifest(shipment)

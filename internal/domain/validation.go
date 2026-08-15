@@ -13,15 +13,10 @@ func ValidateBatch(batch Batch) error {
 		return fmt.Errorf("batch %q has no shipments", batch.ID)
 	}
 
-	seen := make(map[string]struct{}, len(batch.Shipments))
 	for _, shipment := range batch.Shipments {
 		if err := ValidateShipment(shipment); err != nil {
 			return fmt.Errorf("batch %q: %w", batch.ID, err)
 		}
-		if _, exists := seen[shipment.ID]; exists {
-			return fmt.Errorf("batch %q: duplicate shipment id %q", batch.ID, shipment.ID)
-		}
-		seen[shipment.ID] = struct{}{}
 	}
 	return nil
 }
