@@ -22,6 +22,11 @@ func NewPlanner(store ManifestStore) *Planner {
 }
 
 func (p *Planner) BuildAndStore(ctx context.Context, batch domain.Batch) ([]domain.Manifest, error) {
+	// 先整批校验（含重复运单号检查），失败时直接拒绝，不触碰已保存的发运清单
+	if err := domain.ValidateBatch(batch); err != nil {
+		return nil, fmt.Errorf("validate batch %q: %w", batch.ID, err)
+	}
+
 	manifests := make([]domain.Manifest, 0, len(batch.Shipments))
 	for _, shipment := range batch.Shipments {
 		manifest, err := domain.NewManifest(shipment)
