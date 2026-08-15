@@ -3,20 +3,30 @@ package service
 import (
 	"context"
 	"fmt"
+	"io"
 
 	"github.com/1260124186-cc/shipment-batch-cli/internal/store"
 )
 
 func (p *Planner) ImportBatches(ctx context.Context, source store.BatchDocumentSource) (int, error) {
-	batches, err := store.LoadBatches(ctx, source)
-	if err != nil {
-		return 0, fmt.Errorf("load batch documents: %w", err)
-	}
+	imported := 0
+	for {
+		reader, err := source.OpenNext(ctx)
+		if err == io.EOF {
+			return imported, nil
+		}
+		if err != nil {
+			return 0, fmt.Errorf("open batch document: %w", err)
+		}
+		defer reader.Close()
 
-	for _, batch := range batches {
+		batch, err := store.DecodeBatch(reader)
+		if err != nil {
+			return 0, fmt.Errorf("decode batch document: %w", err)
+		}
 		if _, err := p.BuildAndStore(ctx, batch); err != nil {
 			return 0, fmt.Errorf("import batch %q: %w", batch.ID, err)
 		}
+		imported++
 	}
-	return len(batches), nil
 }

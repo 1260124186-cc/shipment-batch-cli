@@ -64,9 +64,7 @@ type trackedBatchReader struct {
 }
 
 func (r *trackedBatchReader) Close() error {
-	err := r.ReadCloser.Close()
-	r.once.Do(r.release)
-	return err
+	return r.ReadCloser.Close()
 }
 
 func LoadBatches(ctx context.Context, source BatchDocumentSource) ([]domain.Batch, error) {
